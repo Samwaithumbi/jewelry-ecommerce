@@ -1,13 +1,17 @@
+
 import type { MetadataRoute } from "next";
 import { getActiveProducts } from "./actions/home/get-featured-products";
 
-export default async function sitemap():
-  Promise<MetadataRoute.Sitemap> {
+// Always use your canonical production website URL.
+const SITE_URL = (
+  process.env.SITE_URL ||
+  "https://jewelry-ecommerce-gamma.vercel.app"
+).replace(/\/+$/, "");
 
-  const baseUrl = process.env.NEXTAUTH_URL!;
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const now = new Date();
 
-  const products = await getActiveProducts();
-
+  // Public static routes that actually exist in your application.
   const staticRoutes = [
     "",
     "/products",
@@ -16,19 +20,38 @@ export default async function sitemap():
     "/contact",
   ];
 
-  const staticEntries = staticRoutes.map((route) => ({
-    url: `${baseUrl}${route}`,
-    lastModified: new Date(),
-    changeFrequency: "weekly" as const,
-    priority: route === "" ? 1 : 0.8,
-  }));
+  const staticEntries: MetadataRoute.Sitemap = staticRoutes.map(
+    (route) => ({
+      url: `${SITE_URL}${route}`,
+      changeFrequency: "weekly",
+      priority: route === "" ? 1 : 0.8,
+    })
+  );
 
-  const productEntries = products.map((product) => ({
-    url: `${baseUrl}/products/${product.slug}`,
-    lastModified: product.updatedAt ?? undefined,
-    changeFrequency: "weekly" as const,
-    priority: 0.7,
-  }));
+  // Retrieve only active products.
+  const products = await getActiveProducts();
 
-  return [...staticEntries, ...productEntries];
+  const productEntries: MetadataRoute.Sitemap = products
+    .filter(
+      (product) =>
+        typeof product.slug === "string" &&
+        product.slug.trim().length > 0
+    )
+    .map((product) => ({
+      url: `${SITE_URL}/products/${product.slug}`,
+      lastModified: product.updatedAt ?? undefined,
+      changeFrequency: "weekly",
+      priority: 0.7,
+    }));
+
+  // Prevent duplicate URLs.
+  const allEntries = [...staticEntries, ...productEntries];
+
+  const uniqueEntries = Array.from(
+    new Map(
+      allEntries.map((entry) => [entry.url, entry])
+    ).values()
+  );
+
+  return uniqueEntries;
 }
