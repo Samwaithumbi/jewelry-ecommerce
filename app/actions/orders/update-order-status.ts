@@ -11,22 +11,22 @@ import { db } from '@/lib/db';
 import { orders } from '@/drizzle/src/db/schema';
 import { inventoryReservations, inventoryReservationItems } from '@/drizzle/src/db/inventory-schema';
 import { eq } from 'drizzle-orm';
-import { 
-  isValidStatusTransition, 
-  OrderStatus 
-} from '@/lib/order-status';
-import { 
+import {
+  isValidStatusTransition,
+  OrderStatus
+} from '@/lib/order/order-status';
+import {
   sendOrderConfirmationEmailAsync,
   sendPaymentFailedEmailAsync,
-  sendOrderShippedEmail, 
-  sendOrderDeliveredEmail 
+  sendOrderShippedEmail,
+  sendOrderDeliveredEmail
 } from '@/lib/emails/email';
 import { getCustomerData } from '@/lib/customer-data';
-import { getOrderItems } from '@/lib/order-items';
-import { 
-  confirmReservation, 
-  releaseReservation, 
-  returnInventory 
+import { getOrderItems } from '@/lib/order/order-items';
+import {
+  confirmReservation,
+  releaseReservation,
+  returnInventory
 } from '@/lib/inventory/service';
 import { requireAdminSession } from '@/lib/auth-guard';
 
@@ -69,9 +69,9 @@ export async function updateOrderStatus(params: UpdateOrderStatusParams) {
 
     // Validate status transition
     if (!isValidStatusTransition(currentOrder.status as OrderStatus, newStatus)) {
-      return { 
-        success: false, 
-        error: `Invalid status transition from ${currentOrder.status} to ${newStatus}` 
+      return {
+        success: false,
+        error: `Invalid status transition from ${currentOrder.status} to ${newStatus}`
       };
     }
 
@@ -83,16 +83,16 @@ export async function updateOrderStatus(params: UpdateOrderStatusParams) {
 
     // CRITICAL: Handle inventory based on status transition
     // This ensures stock levels are accurate and prevents overselling
-    
+
     // CASE 1: Confirm/Ship/Deliver order - Commit inventory (decrease onHand, decrease reserved)
     if ((newStatus === 'confirmed' || newStatus === 'shipped' || newStatus === 'delivered') && reservation && reservation.status === 'active') {
       try {
         await confirmReservation(reservation.id, 'system');
       } catch (error) {
         console.error(`[Inventory] ✗ Failed to commit inventory for order ${orderId}:`, error);
-        return { 
-          success: false, 
-          error: `Failed to commit inventory: ${error instanceof Error ? error.message : 'Unknown error'}` 
+        return {
+          success: false,
+          error: `Failed to commit inventory: ${error instanceof Error ? error.message : 'Unknown error'}`
         };
       }
     } else if ((newStatus === 'confirmed' || newStatus === 'shipped' || newStatus === 'delivered') && reservation && reservation.status === 'confirmed') {
@@ -114,7 +114,7 @@ export async function updateOrderStatus(params: UpdateOrderStatusParams) {
     // CASE 3: Refund order - Return inventory to stock (increase onHand)
     if (newStatus === 'refunded' && reservation && reservation.status === 'confirmed') {
       try {
-        
+
         // Get all reservation items to know what to return
         const items = await db.query.inventoryReservationItems.findMany({
           where: eq(inventoryReservationItems.reservationId, reservation.id),
@@ -131,7 +131,7 @@ export async function updateOrderStatus(params: UpdateOrderStatusParams) {
             'system'
           );
         }
-        
+
       } catch (error) {
         console.error(`[Inventory] ✗ Failed to return inventory for order ${orderId}:`, error);
         // Don't fail the order update, just log the error

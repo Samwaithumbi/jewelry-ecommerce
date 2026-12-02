@@ -43,6 +43,13 @@
       "when": 1793100835663,
       "tag": "0005_medical_midnight",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1794595125340,
+      "tag": "0006_ai_conversations",
+      "breakpoints": true
     }
   ]
 }

@@ -5,39 +5,39 @@ import { useParams } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { 
-  Select, 
-  SelectContent, 
-  SelectItem, 
-  SelectTrigger, 
-  SelectValue 
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue
 } from '@/components/ui/select';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { 
-  getStatusLabel, 
-  getStatusColor, 
+import {
+  getStatusLabel,
+  getStatusColor,
   OrderStatus,
-  getNextValidStatuses 
-} from '@/lib/order-status';
-import { 
-  ArrowLeft, 
-  Package, 
-  User, 
-  MapPin, 
-  Truck, 
+  getNextValidStatuses
+} from '@/lib/order/order-status';
+import {
+  ArrowLeft,
+  Package,
+  User,
+  MapPin,
+  Truck,
   Clock,
   CheckCircle,
   FileText,
   ExternalLink
 } from 'lucide-react';
-import { 
-  Table, 
-  TableHeader, 
-  TableBody, 
-  TableRow, 
-  TableHead, 
-  TableCell 
+import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableRow,
+  TableHead,
+  TableCell
 } from '@/components/ui/table';
 import { Skeleton } from '@/components/ui/skeleton';
 
@@ -69,7 +69,7 @@ interface Order {
 export default function OrderDetailPage() {
   const params = useParams();
   const orderId = params.orderId as string;
-  
+
   const [order, setOrder] = useState<Order | null>(null);
   const [items, setItems] = useState<OrderItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -150,51 +150,51 @@ export default function OrderDetailPage() {
     if (!order) return [];
 
     const timeline = [
-      { 
-        status: 'pending', 
-        label: 'Order Placed', 
+      {
+        status: 'pending',
+        label: 'Order Placed',
         date: order.createdAt,
-        completed: true 
+        completed: true
       },
-      { 
-        status: 'confirmed', 
-        label: 'Order Confirmed', 
+      {
+        status: 'confirmed',
+        label: 'Order Confirmed',
         date: order.createdAt,
-        completed: ['confirmed', 'processing', 'shipped', 'delivered'].includes(order.status) 
+        completed: ['confirmed', 'processing', 'shipped', 'delivered'].includes(order.status)
       },
-      { 
-        status: 'processing', 
-        label: 'Processing', 
+      {
+        status: 'processing',
+        label: 'Processing',
         date: null,
-        completed: ['processing', 'shipped', 'delivered'].includes(order.status) 
+        completed: ['processing', 'shipped', 'delivered'].includes(order.status)
       },
-      { 
-        status: 'shipped', 
-        label: 'Shipped', 
+      {
+        status: 'shipped',
+        label: 'Shipped',
         date: order.shippedAt,
-        completed: ['shipped', 'delivered'].includes(order.status) 
+        completed: ['shipped', 'delivered'].includes(order.status)
       },
-      { 
-        status: 'delivered', 
-        label: 'Delivered', 
+      {
+        status: 'delivered',
+        label: 'Delivered',
         date: order.deliveredAt,
-        completed: order.status === 'delivered' 
+        completed: order.status === 'delivered'
       },
     ];
 
     if (order.status === 'cancelled') {
       return [
-        { 
-          status: 'pending', 
-          label: 'Order Placed', 
+        {
+          status: 'pending',
+          label: 'Order Placed',
           date: order.createdAt,
-          completed: true 
+          completed: true
         },
-        { 
-          status: 'cancelled', 
-          label: 'Cancelled', 
+        {
+          status: 'cancelled',
+          label: 'Cancelled',
           date: order.createdAt,
-          completed: true 
+          completed: true
         },
       ];
     }
@@ -204,7 +204,7 @@ export default function OrderDetailPage() {
 
   if (loading) {
     return (
-      <Skeleton className="h-[20px] w-[100px] rounded-full"/>
+      <Skeleton className="h-[20px] w-[100px] rounded-full" />
     );
   }
 
@@ -319,11 +319,10 @@ export default function OrderDetailPage() {
                 {timeline.map((step, index) => (
                   <div key={step.status} className="flex gap-4">
                     <div className="flex flex-col items-center">
-                      <div className={`w-8 h-8 rounded-full flex items-center justify-center ${
-                        step.completed 
-                          ? 'bg-green-500 text-white' 
+                      <div className={`w-8 h-8 rounded-full flex items-center justify-center ${step.completed
+                          ? 'bg-green-500 text-white'
                           : 'bg-muted text-muted-foreground'
-                      }`}>
+                        }`}>
                         {step.completed ? (
                           <CheckCircle className="h-4 w-4" />
                         ) : (
@@ -394,8 +393,8 @@ export default function OrderDetailPage() {
                 </>
               )}
 
-              <Button 
-                onClick={handleStatusUpdate} 
+              <Button
+                onClick={handleStatusUpdate}
                 disabled={updating || !newStatus || newStatus === order.status}
                 className="w-full"
               >

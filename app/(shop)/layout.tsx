@@ -21,7 +21,6 @@ export default async function ShopLayout({
   <Navbar user={user}/>
   <NuqsAdapter>{children}</NuqsAdapter>
    <Footer/>
-
    </>
   )
   );

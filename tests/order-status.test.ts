@@ -5,7 +5,7 @@ import {
   getNextValidStatuses,
   getStatusLabel,
   OrderStatus,
-} from '../lib/order-status';
+} from '../lib/order/order-status';
 
 describe('Order Status State Machine', () => {
   it('allows valid forward status transitions', () => {

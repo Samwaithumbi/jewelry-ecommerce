@@ -4,7 +4,7 @@ import { getCategoryCounts } from "@/app/actions/home/get-category-counts"
 
 const categoryImages: Record<string, string> = {
   ring: "/images/ring.jfif",
-  necklace: "/images/necklace.jfif",
+  necklace: "/images/necklace.webp",
   earring: "/images/earring.jfif",
   bracelet: "/images/bracelet.jfif",
   pendant: "/images/pendant.webp",

@@ -332,6 +332,34 @@ priceAdjustCents:   integer("price_adjust_cents").default(0),
     updatedAt:      timestamp("updated_at", { withTimezone: true }),
   });
 
+  // ── AI Assistant Conversations ────────────────────────────────────────────────
+  export const aiConversations = pgTable("ai_conversations", {
+    id:         uuid("id").primaryKey().defaultRandom(),
+    userId:     uuid("user_id"),
+    sessionId:  varchar("session_id", { length: 255 }),
+    title:      varchar("title", { length: 200 }),
+    createdAt:  ts(),
+    updatedAt:  timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  }, (t: any) => ({
+    userIdx:    index("ai_conversations_user_idx").on(t.userId),
+    sessionIdx: index("ai_conversations_session_idx").on(t.sessionId),
+  }));
+
+  export const aiMessages = pgTable("ai_messages", {
+    id:             uuid("id").primaryKey().defaultRandom(),
+    conversationId: uuid("conversation_id").notNull()
+      .references(() => aiConversations.id, { onDelete: "cascade" }),
+    role:           varchar("role", { length: 20 }).notNull(), // 'user' | 'assistant'
+    content:        text("content").notNull(),
+    // Safe serialized metadata only: product cards, tool trace, degraded flag.
+    // Never store secrets, raw provider payloads, or payment data.
+    metadata:       jsonb("metadata"),
+    createdAt:      ts(),
+  }, (t: any) => ({
+    convIdx:    index("ai_messages_conversation_idx").on(t.conversationId),
+    createdIdx: index("ai_messages_created_idx").on(t.createdAt),
+  }));
+
   // ── Wishlists ───────────────────────────────────────────────────────────────────
   export const wishlists = pgTable("wishlists", {
     id:         uuid("id").primaryKey().defaultRandom(),

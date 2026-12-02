@@ -166,7 +166,7 @@ export async function analyzeJewelryWithGemini(
   mimeType: "image/jpeg" | "image/png",
   apiKey: string
 ): Promise<VisualAnalysisResult> {
-  const modelToUse = process.env.GEMINI_VISION_MODEL?.trim() || "gemini-2.5-flash";
+  const modelToUse = process.env.GEMINI_VISION_MODEL?.trim() || "gemini-3.8-flash";
   const base64Data = buffer.toString("base64");
 
   const prompt = `You analyze jewelry photographs for Lumina Jewels, a luxury fine jewelry e-commerce visual-search system.

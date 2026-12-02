@@ -314,7 +314,7 @@ export async function sendOrderConfirmationEmailAsync(orderId: string) {
   try {
     const { getOrderById } = await import('@/lib/mpesa/db');
     const { getCustomerData } = await import('@/lib/customer-data');
-    const { getOrderItems } = await import('@/lib/order-items');
+    const { getOrderItems } = await import('@/lib/order/order-items');
     const { db } = await import('@/lib/db');
     const { orders } = await import('@/drizzle/src/db/schema');
     const { eq } = await import('drizzle-orm');

@@ -9,7 +9,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { orders, users } from '@/drizzle/src/db/schema';
 import { eq, desc, and, like, or, sql, SQL } from 'drizzle-orm';
-import { OrderStatus } from '@/lib/order-status';
+import { OrderStatus } from '@/lib/order/order-status';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/app/api/auth/[...nextauth]/route';
 
@@ -86,7 +86,7 @@ export async function GET(request: NextRequest) {
       .leftJoin(users, eq(orders.userId, users.id));
 
     // Apply conditions
-    const finalQuery = conditions.length > 0 
+    const finalQuery = conditions.length > 0
       ? baseQuery.where(and(...conditions))
       : baseQuery;
 
@@ -183,7 +183,7 @@ export async function PATCH(request: NextRequest) {
       try {
         // Get current order
         const currentOrders = await db
-          .select({ 
+          .select({
             status: orders.status,
             orderNumber: orders.orderNumber,
             emailShippedSent: orders.emailShippedSent,
@@ -201,12 +201,12 @@ export async function PATCH(request: NextRequest) {
         const currentStatus = currentOrders[0].status;
 
         // Validate transition
-        const { isValidStatusTransition } = await import('@/lib/order-status');
+        const { isValidStatusTransition } = await import('@/lib/order/order-status');
         if (!isValidStatusTransition(currentStatus as OrderStatus, status as OrderStatus)) {
-          results.push({ 
-            orderId, 
-            success: false, 
-            error: `Invalid transition from ${currentStatus} to ${status}` 
+          results.push({
+            orderId,
+            success: false,
+            error: `Invalid transition from ${currentStatus} to ${status}`
           });
           continue;
         }
@@ -240,7 +240,7 @@ export async function PATCH(request: NextRequest) {
         if (status === 'shipped' && !currentOrders[0].emailShippedSent) {
           try {
             const customer = await getCustomerData(orderId);
-            const trackingUrl = trackingNumber && carrier 
+            const trackingUrl = trackingNumber && carrier
               ? getTrackingUrl(carrier, trackingNumber)
               : '';
 
@@ -271,7 +271,7 @@ export async function PATCH(request: NextRequest) {
         if (status === 'delivered' && !currentOrders[0].emailDeliveredSent) {
           try {
             const customer = await getCustomerData(orderId);
-            
+
             const result = await sendOrderDeliveredEmail({
               customerName: customer.name,
               customerEmail: customer.email,
@@ -295,10 +295,10 @@ export async function PATCH(request: NextRequest) {
 
         results.push({ orderId, success: true });
       } catch (error) {
-        results.push({ 
-          orderId, 
-          success: false, 
-          error: error instanceof Error ? error.message : 'Update failed' 
+        results.push({
+          orderId,
+          success: false,
+          error: error instanceof Error ? error.message : 'Update failed'
         });
       }
     }

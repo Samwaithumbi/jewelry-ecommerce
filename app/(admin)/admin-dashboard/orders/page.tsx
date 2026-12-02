@@ -1,34 +1,34 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { 
-  Table, 
-  TableHeader, 
-  TableBody, 
-  TableRow, 
-  TableHead, 
-  TableCell 
+import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableRow,
+  TableHead,
+  TableCell
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { 
-  Select, 
-  SelectContent, 
-  SelectItem, 
-  SelectTrigger, 
-  SelectValue 
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue
 } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
-import { 
-  getStatusLabel, 
-  getStatusColor, 
-  OrderStatus 
-} from '@/lib/order-status';
-import { 
-  Package, 
-  Search, 
-  Filter, 
+import {
+  getStatusLabel,
+  getStatusColor,
+  OrderStatus
+} from '@/lib/order/order-status';
+import {
+  Package,
+  Search,
+  Filter,
   Eye,
   Truck
 } from 'lucide-react';
@@ -164,7 +164,7 @@ export default function OrdersPage() {
               className="pl-10"
             />
           </div>
-          
+
           <Select value={statusFilter} onValueChange={(v) => setStatusFilter(v || 'all')}>
             <SelectTrigger className="w-[80px]">
               <Filter className="h-4 w-4 mr-2" />

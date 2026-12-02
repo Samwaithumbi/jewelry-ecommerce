@@ -11,7 +11,7 @@
 import { db } from '@/lib/db';
 import { orders, payments } from '@/drizzle/src/db/schema';
 import { eq, desc, and } from 'drizzle-orm';
-import type { OrderStatus } from '@/lib/order-status';
+import type { OrderStatus } from '@/lib/order/order-status';
 import { sendPaymentFailedEmailAsync } from '@/lib/emails/email';
 import { getUserErrorMessage } from '@/lib/mpesa/callback';
 

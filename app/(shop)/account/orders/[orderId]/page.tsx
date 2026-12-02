@@ -5,29 +5,29 @@ import { useParams } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { 
-  getStatusLabel, 
-  getStatusColor, 
-  OrderStatus 
-} from '@/lib/order-status';
-import { 
-  ArrowLeft, 
-  Package, 
-  MapPin, 
-  Truck, 
+import {
+  getStatusLabel,
+  getStatusColor,
+  OrderStatus
+} from '@/lib/order/order-status';
+import {
+  ArrowLeft,
+  Package,
+  MapPin,
+  Truck,
   Clock,
   CheckCircle,
   ExternalLink,
   Calendar,
   User
 } from 'lucide-react';
-import { 
-  Table, 
-  TableHeader, 
-  TableBody, 
-  TableRow, 
-  TableHead, 
-  TableCell 
+import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableRow,
+  TableHead,
+  TableCell
 } from '@/components/ui/table';
 
 interface OrderItem {
@@ -58,7 +58,7 @@ interface Order {
 export default function CustomerOrderDetailPage() {
   const params = useParams();
   const orderId = params.orderId as string;
-  
+
   const [order, setOrder] = useState<Order | null>(null);
   const [items, setItems] = useState<OrderItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -115,51 +115,51 @@ export default function CustomerOrderDetailPage() {
     if (!order) return [];
 
     const timeline = [
-      { 
-        status: 'pending', 
-        label: 'Order Placed', 
+      {
+        status: 'pending',
+        label: 'Order Placed',
         date: order.createdAt,
-        completed: true 
+        completed: true
       },
-      { 
-        status: 'confirmed', 
-        label: 'Order Confirmed', 
+      {
+        status: 'confirmed',
+        label: 'Order Confirmed',
         date: order.createdAt,
-        completed: ['confirmed', 'processing', 'shipped', 'delivered'].includes(order.status) 
+        completed: ['confirmed', 'processing', 'shipped', 'delivered'].includes(order.status)
       },
-      { 
-        status: 'processing', 
-        label: 'Processing', 
+      {
+        status: 'processing',
+        label: 'Processing',
         date: null,
-        completed: ['processing', 'shipped', 'delivered'].includes(order.status) 
+        completed: ['processing', 'shipped', 'delivered'].includes(order.status)
       },
-      { 
-        status: 'shipped', 
-        label: 'Shipped', 
+      {
+        status: 'shipped',
+        label: 'Shipped',
         date: order.shippedAt,
-        completed: ['shipped', 'delivered'].includes(order.status) 
+        completed: ['shipped', 'delivered'].includes(order.status)
       },
-      { 
-        status: 'delivered', 
-        label: 'Delivered', 
+      {
+        status: 'delivered',
+        label: 'Delivered',
         date: order.deliveredAt,
-        completed: order.status === 'delivered' 
+        completed: order.status === 'delivered'
       },
     ];
 
     if (order.status === 'cancelled') {
       return [
-        { 
-          status: 'pending', 
-          label: 'Order Placed', 
+        {
+          status: 'pending',
+          label: 'Order Placed',
           date: order.createdAt,
-          completed: true 
+          completed: true
         },
-        { 
-          status: 'cancelled', 
-          label: 'Cancelled', 
+        {
+          status: 'cancelled',
+          label: 'Cancelled',
           date: order.createdAt,
-          completed: true 
+          completed: true
         },
       ];
     }
@@ -314,11 +314,10 @@ export default function CustomerOrderDetailPage() {
                 {timeline.map((step, index) => (
                   <div key={step.status} className="flex gap-4">
                     <div className="flex flex-col items-center">
-                      <div className={`w-10 h-10 rounded-full flex items-center justify-center ${
-                        step.completed 
-                          ? 'bg-green-500 text-white' 
+                      <div className={`w-10 h-10 rounded-full flex items-center justify-center ${step.completed
+                          ? 'bg-green-500 text-white'
                           : 'bg-muted text-muted-foreground'
-                      }`}>
+                        }`}>
                         {step.completed ? (
                           <CheckCircle className="h-5 w-5" />
                         ) : (
@@ -391,8 +390,8 @@ export default function CustomerOrderDetailPage() {
                   rel="noopener noreferrer"
                   className="flex items-center justify-center gap-2"
                 >
-                  <Button 
-                    variant="outline" 
+                  <Button
+                    variant="outline"
                     className="w-full"
                   >
                     <ExternalLink className="h-4 w-4" />

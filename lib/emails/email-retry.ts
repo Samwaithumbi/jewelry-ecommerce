@@ -8,7 +8,7 @@ import { logEmailSend, getEmailLogsForOrder } from './email-logging';
 import { sendOrderConfirmationEmail, sendPaymentFailedEmail } from './email';
 import { getOrderById } from '../mpesa/db';
 import { getCustomerData } from '../customer-data';
-import { getOrderItems } from '../order-items';
+import { getOrderItems } from '../order/order-items';
 
 const MAX_RETRIES = parseInt(process.env.EMAIL_MAX_RETRIES || '4', 10);
 const RETRY_DELAY_MS = parseInt(process.env.EMAIL_RETRY_DELAY_MS || '60000', 10); // 1 minute default
@@ -41,7 +41,7 @@ export async function retryEmail(orderId: string, type: 'confirmation' | 'shippe
       const items = await getOrderItems(orderId);
 
       let result;
-      
+
       if (type === 'confirmation') {
         result = await sendOrderConfirmationEmail({
           customerName: customer.name,
@@ -116,7 +116,7 @@ async function notifyAdminOfFailure(orderId: string, type: string) {
 
   // In production, you would send an actual email to admin
   console.error(`ADMIN ALERT: Failed to send ${type} email for order ${orderId} after ${MAX_RETRIES} retries`);
-  
+
   // You could implement an admin notification email here
   // For now, just logging
 }

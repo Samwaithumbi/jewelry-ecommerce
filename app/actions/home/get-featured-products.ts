@@ -75,7 +75,7 @@ export async function getNewArrivals() {
       .from(products)
       .where(eq(products.active, true))
       .orderBy(desc(products.createdAt))
-      .limit(8)
+      .limit(5)
 
     // Get primary images for these products
     const productIds = productsList.map((p) => p.id)
@@ -112,4 +112,10 @@ export async function getNewArrivals() {
     console.error('Failed to get new arrivals:', error)
     return []
   }
+}export async function getActiveProducts(limit?: number) {
+  return db.query.products.findMany({
+   
+    orderBy: desc(products.createdAt),
+    limit,
+  });
 }

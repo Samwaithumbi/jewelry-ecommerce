@@ -26,11 +26,11 @@ import {
   PaymentPendingError,
 } from './errors';
 import { formatTransactionDate, determinePaymentStatus } from './callback';
-import { 
-  confirmReservation, 
-  releaseReservation, 
+import {
+  confirmReservation,
+  releaseReservation,
   InvalidReservationStateError,
-  ReservationNotFoundError 
+  ReservationNotFoundError
 } from '../inventory/service';
 
 export interface DarajaQueryResponse {
@@ -305,8 +305,8 @@ export async function processPaymentCallback(callbackData: ExtractedCallbackData
         .limit(1);
 
       if (currentOrderRows.length > 0) {
-        const { isValidStatusTransition } = await import('../order-status');
-        const currentStatus = currentOrderRows[0].status as import('../order-status').OrderStatus;
+        const { isValidStatusTransition } = await import('../order/order-status');
+        const currentStatus = currentOrderRows[0].status as import('../order/order-status').OrderStatus;
         if (!isValidStatusTransition(currentStatus, 'confirmed')) {
           console.warn(
             `[Callback] Invalid state transition ${currentStatus} → confirmed for order ${payment.orderId}. ` +

@@ -105,6 +105,7 @@ export function ProductCard({ product }: ProductCardProps) {
               src={primaryImage}
               alt={product.images?.[0]?.altText || product.name}
               fill
+              loading="eager"
               sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
               className={cn(
                 "object-cover transition-all duration-700 ease-out group-hover:scale-105",
@@ -116,6 +117,7 @@ export function ProductCard({ product }: ProductCardProps) {
                 src={secondaryImage}
                 alt={product.images?.[1]?.altText || `${product.name} alternate view`}
                 fill
+                loading="eager"
                 sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                 className="object-cover transition-all duration-700 ease-out scale-105 opacity-0 group-hover:opacity-100"
               />
